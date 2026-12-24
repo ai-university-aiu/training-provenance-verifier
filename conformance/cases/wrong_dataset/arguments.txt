@@ -1,0 +1,5 @@
+verify
+--model
+model.bin
+--record
+wrong_dataset.json

@@ -1,0 +1,9 @@
+verdict: failed
+subject model: verified - re-hashed
+dataset data: mismatch - the computed digest differs (computed directory_sha256:61c0f7310a0c7d1fd1b20ae2482fa4297b9c91870ea583ef280ccd9c91d255ae)
+code trainer: verified - 3 git objects re-hashed
+configuration settings: verified - re-hashed
+container image: verified - 3 image blobs re-hashed
+base_model base: verified - re-hashed
+hash chain: absent
+note: A pass shows that the named inputs exist and match; it does not show that training used them.

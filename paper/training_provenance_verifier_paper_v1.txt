@@ -1,0 +1,79 @@
+Training Provenance Verifier: Re-checking Each Link of a Model's Provenance Record
+
+Author: D. R. Dison, Founder of AIU (Artificial Intelligence University). Creator and Owner of PrologAI and Mentova. Open Researcher and Contributor ID (ORCID): 0009-0001-9246-5758. (https://www.linkedin.com/in/d-r-dison/)
+
+ABSTRACT
+
+A machine learning model often travels with a provenance record, which is a note of the dataset, program code, settings, container image, and earlier model it was built from.
+
+A signature can show that such a note or a model file has not changed since signing, but not that the things the note names are the things on disk.
+
+We describe training_provenance_verifier, a small offline program that recomputes each named thing according to its role and gives one verdict per link.
+
+THE PROBLEM
+
+A record may say that a model was trained on a certain dataset folder and a certain code commit, which is one recorded version in the git version control program.
+
+If the dataset is later replaced, or the note is edited, nothing complains unless somebody reads the things again.
+
+PRIOR WORK
+
+A web search on 2026-12-24 found that atlas-cli from IntelLabs and toolkit-ml-provenance from akiva-ai already re-hash files listed in their manifests, that LineageGuard re-hashes local files named in its manifest, and that in-toto and SLSA (Supply-chain Levels for Software Artifacts) define statement formats.
+
+The tool described here is limited to the remaining gap: checking every link according to its role, including the git commit and the container image, and judging which required roles have no link.
+
+The search was short, those tools were not run, and our confidence in the gap is medium-low.
+
+HOW THE TOOL WORKS
+
+The record names a subject, which is the model, and a list of links, each with a role, a digest, and a location.
+
+A digest is a short code computed from content with SHA-256 (Secure Hash Algorithm, 256-bit) or, for git, the identifier form of the repository.
+
+A file is streamed through the hash.
+
+A folder digest is the hash of a sorted listing of file hashes and relative paths.
+
+For a commit, the program asks git for the commit, its trees, and its files, and recomputes each identifier from the returned content, with replacement references, lazy fetching, and outside settings switched off.
+
+For a container image, the manifest is hashed, and in an image layout folder every blob it names is hashed too.
+
+A link that cannot be read is reported as missing evidence and never as verified.
+
+Required roles with no link are findings, and by default the dataset, the code, and the configuration are required.
+
+SAFETY AGAINST A HOSTILE RECORD
+
+The record is untrusted input.
+
+Local locations must stay inside a declared root folder after symbolic links are resolved.
+
+Repeated keys in the record are refused.
+
+Testing showed that a named pipe inside a repository, or a repository setting that includes a pipe, made git wait forever, and both are now refused before git is started.
+
+WHAT WAS BUILT AND MEASURED
+
+Version 0.1.0 is written in Rust and uses the RustCrypto hash libraries.
+
+On one Linux machine, 30 tests passed in the default build and 34 with the cloud storage feature, the latter including three round trips against local storage emulators.
+
+The release build fingerprinted one file of 1024 mebibytes in 4.52 and 4.67 seconds on a 12th Gen Intel Core i7-12700H while other builds were running.
+
+These are small test runs, and no evaluation on real production models was made.
+
+WHAT THE TOOL DOES NOT DO
+
+It does not sign, train, store records, or check signatures.
+
+A pass shows that the named inputs exist and match, not that training used them.
+
+A person who can rewrite both the record and the artifacts is not caught unless the head of the optional hash chain was saved elsewhere.
+
+Commit history and submodules are not checked, and no real cloud service was tested.
+
+AVAILABILITY
+
+The source code is at https://github.com/ai-university-aiu/training-provenance-verifier under the Apache-2.0 license.
+
+Copyright (C) 2026 by D. R. Dison (LinkedIn) All rights reserved. No part of this work may be reproduced, stored in a retrieval system, or transmitted in any form or by any means, electronic, mechanical, photocopying, recording, or otherwise, without the prior written permission of the publisher, D. R. Dison, except as provided by U.S. Copyright Law or for the use of brief quotations in a review. Acknowledgment: This work was produced with the aid of various technological tools, including Work Processing Tools (WPT), Desktop Publishing Tools (DPT), Image Processing Tools (IPT), and Artificial Intelligence Tools (AIT).

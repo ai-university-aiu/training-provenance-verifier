@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "tool": "training_provenance_verifier",
+  "tool_version": "0.1.0",
+  "verdict": "all_links_verified",
+  "subject": {
+    "role": "subject",
+    "name": "model",
+    "location": null,
+    "expected_digest": "sha256:9372c470eeadd5ecd9c3c74c2b3cb633f8e2f2fad799250a0f70d652b6b825e4",
+    "computed_digest": "sha256:9372c470eeadd5ecd9c3c74c2b3cb633f8e2f2fad799250a0f70d652b6b825e4",
+    "status": "verified",
+    "detail": "re-hashed"
+  },
+  "links": [
+    {
+      "role": "dataset",
+      "name": "data",
+      "location": "data",
+      "expected_digest": "directory_sha256:61c0f7310a0c7d1fd1b20ae2482fa4297b9c91870ea583ef280ccd9c91d255ae",
+      "computed_digest": "directory_sha256:61c0f7310a0c7d1fd1b20ae2482fa4297b9c91870ea583ef280ccd9c91d255ae",
+      "status": "verified",
+      "detail": "re-hashed"
+    },
+    {
+      "role": "code",
+      "name": "trainer",
+      "location": "code.git",
+      "expected_digest": "git_commit:6144b0664392dca23794bc867d4107a838c7b51c",
+      "computed_digest": "git_commit:6144b0664392dca23794bc867d4107a838c7b51c",
+      "status": "verified",
+      "detail": "3 git objects re-hashed"
+    },
+    {
+      "role": "configuration",
+      "name": "settings",
+      "location": "config.yaml",
+      "expected_digest": "sha256:3a27f6faa114a1d4e3304d4264f579824baa72abe2f271134d6c6592f0a7246d",
+      "computed_digest": "sha256:3a27f6faa114a1d4e3304d4264f579824baa72abe2f271134d6c6592f0a7246d",
+      "status": "verified",
+      "detail": "re-hashed"
+    },
+    {
+      "role": "container",
+      "name": "image",
+      "location": "image",
+      "expected_digest": "sha256:509791ca733f674a572a082d5884a7dda54e430d9987db2a9c5d7cba832f999f",
+      "computed_digest": "sha256:509791ca733f674a572a082d5884a7dda54e430d9987db2a9c5d7cba832f999f",
+      "status": "verified",
+      "detail": "3 image blobs re-hashed"
+    },
+    {
+      "role": "base_model",
+      "name": "base",
+      "location": "base.bin",
+      "expected_digest": "sha256:cae662172fd450bb0cd710a769079c05bfc5d8e35efa6576edc7d0377afdd4a2",
+      "computed_digest": "sha256:cae662172fd450bb0cd710a769079c05bfc5d8e35efa6576edc7d0377afdd4a2",
+      "status": "verified",
+      "detail": "re-hashed"
+    }
+  ],
+  "missing_required_roles": [],
+  "hash_chain": "absent",
+  "chain_head": null,
+  "note": "A pass shows that the named inputs exist and match; it does not show that training used them."
+}

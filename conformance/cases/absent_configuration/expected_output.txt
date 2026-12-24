@@ -1,0 +1,9 @@
+verdict: incomplete_evidence
+subject model: verified - re-hashed
+dataset data: verified - re-hashed
+code trainer: verified - 3 git objects re-hashed
+configuration settings: missing_evidence - the artifact was not found or cannot be read
+container image: verified - 3 image blobs re-hashed
+base_model base: verified - re-hashed
+hash chain: absent
+note: A pass shows that the named inputs exist and match; it does not show that training used them.

@@ -1,0 +1,7 @@
+verify
+--model
+model.bin
+--record
+good.json
+--format
+json

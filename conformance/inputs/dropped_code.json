@@ -1,0 +1,21 @@
+{
+ "schema_version": 1,
+ "subject": {
+  "name": "model",
+  "digest": "sha256:9372c470eeadd5ecd9c3c74c2b3cb633f8e2f2fad799250a0f70d652b6b825e4"
+ },
+ "links": [
+  {
+   "role": "dataset",
+   "name": "data",
+   "digest": "directory_sha256:61c0f7310a0c7d1fd1b20ae2482fa4297b9c91870ea583ef280ccd9c91d255ae",
+   "location": "data"
+  },
+  {
+   "role": "configuration",
+   "name": "settings",
+   "digest": "sha256:3a27f6faa114a1d4e3304d4264f579824baa72abe2f271134d6c6592f0a7246d",
+   "location": "config.yaml"
+  }
+ ]
+}

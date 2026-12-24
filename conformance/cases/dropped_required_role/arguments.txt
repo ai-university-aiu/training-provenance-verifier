@@ -1,0 +1,5 @@
+verify
+--model
+model.bin
+--record
+dropped_code.json

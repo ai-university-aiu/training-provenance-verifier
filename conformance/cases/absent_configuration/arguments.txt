@@ -1,0 +1,5 @@
+verify
+--model
+model.bin
+--record
+absent_config.json

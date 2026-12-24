@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "training_provenance_verifier policy",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "required_roles": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "dataset",
+          "code",
+          "configuration",
+          "container",
+          "base_model"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "required_roles"
+  ],
+  "additionalProperties": false
+}

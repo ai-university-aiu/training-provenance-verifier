@@ -1,0 +1,34 @@
+[package]
+name = "training_provenance_verifier"
+version = "0.1.0"
+edition = "2024"
+description = "Checks every link of a machine learning model's provenance record against the dataset, commit, configuration, container image and base model it names."
+license = "Apache-2.0"
+repository = "https://github.com/ai-university-aiu/training-provenance-verifier"
+
+[lib]
+name = "training_provenance_verifier"
+path = "src/lib.rs"
+
+[[bin]]
+name = "training_provenance_verifier"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4.6", features = ["derive"] }
+futures = { version = "0.3", default-features = false, features = ["std"], optional = true }
+object_store = { version = "0.13", default-features = false, features = ["gcp", "aws", "azure"], optional = true }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha1-checked = "0.10"
+sha2 = "0.11"
+tokio = { version = "1", features = ["rt"], optional = true }
+
+[dev-dependencies]
+base64 = "0.22"
+hmac = "0.13"
+jsonschema = { version = "0.67", default-features = false }
+proptest = "1.12"
+
+[features]
+cloud_storage = ["dep:object_store", "dep:tokio", "dep:futures"]

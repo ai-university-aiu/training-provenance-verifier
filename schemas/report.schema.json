@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "training_provenance_verifier report",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "tool": {
+      "const": "training_provenance_verifier"
+    },
+    "tool_version": {
+      "type": "string"
+    },
+    "verdict": {
+      "enum": [
+        "all_links_verified",
+        "failed",
+        "incomplete_evidence"
+      ]
+    },
+    "subject": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "location": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expected_digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "computed_digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "enum": [
+            "verified",
+            "mismatch",
+            "missing_evidence"
+          ]
+        },
+        "detail": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "name",
+        "status",
+        "detail"
+      ],
+      "additionalProperties": false
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "location": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "expected_digest": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "computed_digest": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "enum": [
+              "verified",
+              "mismatch",
+              "missing_evidence"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "name",
+          "status",
+          "detail"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "missing_required_roles": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "dataset",
+          "code",
+          "configuration",
+          "container",
+          "base_model"
+        ]
+      }
+    },
+    "hash_chain": {
+      "enum": [
+        "absent",
+        "intact",
+        "broken"
+      ]
+    },
+    "chain_head": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "note": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "tool",
+    "tool_version",
+    "verdict",
+    "subject",
+    "links",
+    "missing_required_roles",
+    "hash_chain",
+    "chain_head",
+    "note"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,9 @@
+verdict: incomplete_evidence
+subject model: verified - re-hashed
+dataset data: verified - re-hashed
+code trainer: missing_evidence - git could not read an object of the commit
+configuration settings: verified - re-hashed
+container image: verified - 3 image blobs re-hashed
+base_model base: verified - re-hashed
+hash chain: absent
+note: A pass shows that the named inputs exist and match; it does not show that training used them.

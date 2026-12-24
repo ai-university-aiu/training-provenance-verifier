@@ -1,0 +1,147 @@
+Repository: training-provenance-verifier - Version 1 - 2026-12-24
+
+DEFINITION
+
+This document is the Vision Document of training_provenance_verifier, written in the Definition phase of the Definition, Specification, Pseudocode, Architecture, Refinement, Completion, and Demonstration (DSPARCD) method.
+
+THE ESSENCE IN ONE SENTENCE
+
+training_provenance_verifier reads the provenance record of a machine learning model and checks every link of it against the named thing itself, giving one verdict per link.
+
+A machine learning model is a file of learned numbers produced by a training run.
+
+Provenance means the recorded history of where something came from.
+
+A link is one claim in that history, such as "this model was trained on this dataset".
+
+A digest is a short code computed from content, so that any change to the content changes the code.
+
+THE NAMED GAP
+
+No free tool found checks, offline and in one run, every link of a model's provenance record against the thing itself according to the role of the link (files and directories re-hashed, the git commit and its files read and re-hashed, the container image digest checked against the image manifest, the base model re-hashed) and then judges which required roles are missing.
+
+Git is the common program that records versions of source code, and a commit is one recorded version.
+
+A container image is a packaged copy of the software a program runs in, and its manifest is the small file that lists its parts.
+
+WHAT IT IS
+
+• A small, deterministic, offline command-line program and library written in Rust.
+
+• A re-checker that recomputes every digest from the named artifact and never trusts the record alone.
+
+• A policy check that reports which required roles have no link at all.
+
+• A producer of plain text and JavaScript Object Notation (JSON) reports.
+
+WHAT IT IS NOT
+
+• It does not sign anything and does not check signatures.
+
+• It does not run training and does not observe training.
+
+• It does not store records.
+
+• It does not prove that training really used the named inputs, only that the named inputs exist and match.
+
+• It is not a replacement for signing tools, attestation frameworks, or metadata stores.
+
+GUIDING PRINCIPLES
+
+• principle_recompute_never_trust - every verdict comes from bytes read in this run.
+
+• principle_missing_is_not_passing - evidence that cannot be read is reported as missing and never as verified.
+
+• principle_same_input_same_answer - the same files give byte-for-byte the same report.
+
+• principle_stay_inside_the_root - a local location may not leave the declared root folder.
+
+WHO IT IS FOR AND THE PROBLEM IT SOLVES
+
+It is for machine learning engineers, auditors, compliance officers, and platform engineers.
+
+The problem is that provenance notes drift away from the files they describe, and nobody re-checks them.
+
+SUCCESS MEASURES
+
+• A changed dataset file, a changed configuration, a wrong commit, or a wrong image digest is reported as a mismatch on exactly that link.
+
+• A missing artifact is reported as missing evidence.
+
+• Two runs on the same files give identical reports.
+
+BOLD DEFINING DECISIONS
+
+• Decision: build only the gap, and read the in-toto statement format rather than invent a new signing format.
+
+• Decision: a required role with no link is a finding.
+
+• Decision: call the installed git program to read repositories instead of writing a second reader of git storage, and re-hash what git returns.
+
+PRIOR-ART RECORD
+
+The No-Reinvention Commandment requires a recheck, run on 2026-12-24.
+
+Searches run in this recheck:
+
+• tool to verify ML model provenance by re-hashing training dataset, code commit and config files against attestation
+
+• atlas-cli IntelLabs manifest verify dataset hash linked manifests model provenance 2026
+
+• offline AI bill of materials verifier check artifact digests dataset base model lineage CLI open source
+
+• in-toto attestation verify resolvedDependencies re-hash local files SLSA provenance machine learning training
+
+• verify git commit hash and container image digest and dataset checksum recorded for trained model, command line checker required inputs policy
+
+SLSA means Supply-chain Levels for Software Artifacts, a public framework for build provenance.
+
+Pages opened and read, with repository dates taken from the GitHub programming interface:
+
+• https://github.com/IntelLabs/atlas-cli - Apache-2.0, last push 2026-12-23, states it is not ready for production.
+
+• https://github.com/IntelLabs/atlas-cli/pull/167 - merged 2026-10-27, its manifest verification hashes ingredient files given as local paths and rejects other address forms.
+
+• The atlas-cli user guide - verify commands work on its own content manifests.
+
+• https://github.com/akiva-ai/toolkit-ml-provenance - Apache-2.0, last push 2026-12-23, one star, re-hashes listed files, and its page says git information is not checked by verify.
+
+• https://github.com/ai-bill-of-materials-verifier/ai-bill-of-materials-verifier - its README says Apache-2.0, last push 2026-10-17, checks model files, signatures and bill of materials, and does not mention re-checking datasets, commits, or images.
+
+• https://github.com/KageRyo/LineageGuard - Apache-2.0, last push 2026-12-15, re-hashes local files named in its own manifest, with no commit, image, or required role checks mentioned.
+
+• https://github.com/PranavTyagi-3/mldna - MIT, last push 2026-10-15, ties models to runs through git, a data version tool and a tracking server.
+
+• https://github.com/in-toto/witness - Apache-2.0, last push 2026-11-23, has a policy engine, and whether it re-hashes training inputs is UNVERIFIED.
+
+Seen only in search or repository listings: sigstore/model-transparency (signs and verifies model files), slsa-verifier (now archived), cisco-ai-defense/model-provenance-kit.
+
+Verdict: PARTIAL.
+
+atlas-cli and toolkit-ml-provenance already re-hash listed files, so file re-hashing alone would not justify a tool.
+
+The remaining gap is the sentence under THE NAMED GAP, and the tool is limited to it.
+
+Confidence is medium-low, because atlas-cli was not run and its source was not read line by line, and these young projects move quickly.
+
+CONCEPTUAL OWNER
+
+The conceptual owner is the Owner of the family named in the Constitution Of The Primitives.
+
+DEFINITION REFLECTION
+
+The concept would be proved wrong if teams cannot keep the named artifacts available for re-checking, or if atlas-cli or a model signing project adds the same per-role checks.
+
+HOW THIS TOOL STANDS ALONE
+
+The tool shares no library with any other tool.
+
+It could read an entry exported from feature-lineage-skew-ledger only if someone converts it to the record form, and no such converter is built.
+
+THE VISION
+
+An auditor runs one command and sees, line by line, which claims about a model still hold.
+
+DEFINITION CHANGE LOG
+
+• Version 1, 2026-12-24: first version.

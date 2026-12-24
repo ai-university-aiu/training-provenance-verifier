@@ -1,0 +1,21 @@
+Repository: training-provenance-verifier - Version 1 - 2026-12-24
+
+DEMONSTRATION
+
+This is the plan for showing the tool once it is built.
+
+SCENE ONE: EVERY LINK HOLDS
+
+Make a small folder with a model file, a dataset folder, a configuration file, and a git repository, write a record with the fingerprint command, and run verify, expecting exit code 0.
+
+SCENE TWO: A SWAPPED DATASET
+
+Change one byte of one dataset file and run verify again, expecting a mismatch on the dataset link alone and exit code 1.
+
+SCENE THREE: LOST EVIDENCE
+
+Remove the configuration file and run verify, expecting missing_evidence and exit code 3.
+
+THE HONEST LIMIT TO SAY ALOUD
+
+A pass shows that the named inputs exist and match, not that training used them.

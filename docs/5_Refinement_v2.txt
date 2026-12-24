@@ -1,0 +1,45 @@
+Repository: training-provenance-verifier - Version 2 - 2026-12-24
+
+REFINEMENT
+
+TEST FIRST RECORD
+
+The Chicago School, London School, property, and conformance test files were written before the code and run against empty function stubs, where they failed.
+
+The cloud storage adapter test was also run against a stub and failed before the adapter was written.
+
+The first full implementation then passed the Chicago, London, and property tests at once.
+
+The following were written after the code they check, so they were not seen to fail first: the published schemas and their test (which did fail once, before the schema files existed), the conformance case files (their expected outputs were recorded from the program and then read), the cloud dispatch test, the emulator tests, the hostile partial clone test, and the replacement reference test.
+
+WHAT THE TESTS FOUND
+
+• A named pipe in place of a git object made the program hang, seen in a failing test before the fix.
+
+• A git settings include pointing at a named pipe made the program hang, seen in a failing test before the fix.
+
+• The local S3 emulator refuses unsigned object uploads, so the test seeds it with dummy keys.
+
+• The collision-detecting SHA-1 crate and the SHA-256 crate use different versions of the hash trait, and each is called through its own.
+
+TEST RESULTS
+
+• cargo test: 30 tests, all pass.
+
+• EMULATOR_TESTS=1 cargo test --all-features: 34 tests, all pass, of which 3 are emulator tests.
+
+• cargo clippy --all-targets --all-features: no warnings.
+
+• Comment check: 985 code lines, none without an English Readable Code comment.
+
+The property tests run 40 random cases each, which is a small run.
+
+PERFORMANCE MEASURED
+
+One file of 1 gibibyte (1024 mebibytes) of random bytes was fingerprinted by the release build in 4.52 and 4.67 seconds on a 12th Gen Intel Core i7-12700H, while other builds were running on the same machine.
+
+No other performance figure was measured.
+
+REFINEMENT STATUS
+
+The gates are met for version 0.1.0.

@@ -1,0 +1,157 @@
+Repository: training-provenance-verifier - Version 1 - 2026-12-24
+
+SPECIFICATION
+
+This document is the Product Requirements Document of training_provenance_verifier.
+
+TERMS USED IN THIS DOCUMENT
+
+• SHA-256 means Secure Hash Algorithm with a 256-bit result, written as 64 hexadecimal digits.
+
+• A symbolic link is a file that points to another path.
+
+• in-toto is an open format for statements about software artifacts.
+
+• The Open Container Initiative (OCI) image layout is a folder form of a container image with a blobs folder whose file names are the digests of their content.
+
+THE DATA MODEL
+
+A record is a JSON object with schema_version (the number 1), subject, and links.
+
+The subject holds name and digest, and it describes the model.
+
+Each link holds role, name, digest, location, and optionally chain_sha256.
+
+The role is one of dataset, code, configuration, container, or base_model.
+
+A link without a digest or without a location is missing evidence.
+
+DIGEST FORMS
+
+• sha256: followed by 64 hexadecimal digits is the hash of one file.
+
+• directory_sha256: followed by 64 digits is the hash of a listing made of one line per file, holding the file hash, two spaces, the relative path, and a line end, with lines sorted by the bytes of the path.
+
+• git_commit: followed by 40 or 64 hexadecimal digits is a git commit identifier.
+
+The subject, dataset, and base_model accept sha256 and directory_sha256.
+
+Code accepts git_commit, sha256, and directory_sha256.
+
+Configuration and container accept only sha256.
+
+THE in-toto FORM
+
+A statement with _type https://in-toto.io/Statement/v1 and exactly one subject is also read.
+
+With predicateType https://github.com/ai-university-aiu/training-provenance-verifier/predicate/v1 the predicate holds links in the plain form.
+
+With predicateType https://slsa.dev/provenance/v1 each entry of predicate.buildDefinition.resolvedDependencies is a link, its uri is the location, and its role is annotations.role.
+
+An entry with a gitCommit digest and no role is read as code, and any other entry without a role is a schema error.
+
+A signed envelope is refused with a message asking for the statement inside it.
+
+THE COMMANDS
+
+• verify --model LOCATION --record LOCATION [--root FOLDER] [--policy LOCATION] [--format text or json] [--expected_chain_head HEX]
+
+• explain --record LOCATION prints what would be checked, without reading any artifact.
+
+• check_schema --record LOCATION [--policy LOCATION] checks the documents only.
+
+• fingerprint --location LOCATION prints the sha256 or directory_sha256 digest, to help write records.
+
+The root is the folder that relative locations start from, and by default it is the folder holding the record.
+
+THE POLICY
+
+A policy is a JSON object with schema_version and required_roles.
+
+Without a policy the required roles are dataset, code, and configuration.
+
+THE VERDICTS
+
+Each link is verified, mismatch, or missing_evidence.
+
+The overall verdict is failed when any link or the model mismatches, a required role has no link, or the hash chain does not hold.
+
+Otherwise it is incomplete_evidence when any link is missing evidence.
+
+Otherwise it is all_links_verified.
+
+EXIT CODES
+
+• 0 all links verified.
+
+• 1 a finding: mismatch, missing required role, or broken chain.
+
+• 2 configuration or schema error.
+
+• 3 unreadable input or missing evidence, when there is no finding.
+
+• 4 internal error.
+
+FUNCTIONAL REQUIREMENTS
+
+• requirement_rehash_model (Must): the model is re-hashed and compared with the subject digest.
+
+• requirement_rehash_files (Must): file and directory digests are recomputed by streaming.
+
+• requirement_check_commit (Must): the commit object and every tree and file object of its snapshot are read through git and re-hashed.
+
+• requirement_check_image (Must): a manifest file is hashed, and in an OCI layout folder the manifest and every blob it names are re-hashed.
+
+• requirement_required_roles (Must): missing required roles are listed.
+
+• requirement_hash_chain (Should, included): when links carry chain_sha256, each is recomputed, and the first previous value is the SHA-256 of the subject digest text.
+
+• requirement_cloud (Should, included behind an optional build feature): file and directory digests may name gs://, s3://, and abfss:// locations.
+
+The chain value of a link is the SHA-256 of the previous value, role, name, digest, and location, each followed by a line end.
+
+NON-FUNCTIONAL REQUIREMENTS
+
+• No network use for local locations, and none by git.
+
+• Deterministic output with no time stamps.
+
+• Records are limited to 4 mebibytes and 10000 links, policies to 64 kibibytes, a directory to 200000 files, and an image to 10000 blobs, where a kibibyte is 1024 bytes and a mebibyte is 1024 kibibytes.
+
+• Repeated keys in JSON are refused.
+
+FAILURE MODES AND GUARDRAILS
+
+• A record edited after the fact is caught because digests are recomputed.
+
+• A person who edits both the record and the artifacts is not caught, unless the chain head was saved elsewhere and is passed with --expected_chain_head.
+
+• A local location that is absolute, contains two dots as a segment, or resolves outside the root is refused as missing evidence.
+
+• A git folder that borrows objects from elsewhere is refused as missing evidence.
+
+ACCEPTANCE CRITERIA
+
+• Changing one byte of any artifact turns exactly that link into a mismatch.
+
+• Removing an artifact gives exit code 3.
+
+• Removing a required link gives exit code 1.
+
+PORTABILITY REQUIREMENTS
+
+The default build is local only, and the feature cloud_storage adds the three cloud address forms.
+
+Git and container checks need a local copy, and a cloud location for them is a configuration error.
+
+LANGUAGE REACH TIERS
+
+Tier one is the command line and the published JSON schemas.
+
+Thin libraries for other languages are not part of version 0.1.0.
+
+OPEN QUESTIONS
+
+• Default required roles: dataset, code, and configuration are taken as the default.
+
+• The fingerprint command is a small addition beyond the proposal, kept as the default.

@@ -1,0 +1,73 @@
+Repository: training-provenance-verifier - Version 1 - 2026-12-24
+
+ARCHITECTURE
+
+TERMS USED IN THIS DOCUMENT
+
+• A crate is a Rust package of code.
+
+• A trait is a Rust description of behaviour that more than one type can provide.
+
+CRATE LAYOUT
+
+One crate holds a library and the program training_provenance_verifier.
+
+MODULE LIST
+
+• error_model maps every failure to an exit code.
+
+• strict_json refuses repeated keys.
+
+• record reads the plain form and the in-toto forms.
+
+• policy reads required roles.
+
+• location tells local paths from cloud addresses and keeps local paths inside the root.
+
+• artifact_source is the trait through which the verifier asks for checks, and local_artifacts is its real form.
+
+• directory_digest, git_objects, and container_image hold the three larger checks.
+
+• hash_chain recomputes chain values.
+
+• verification decides verdicts and holds no file access of its own.
+
+• report_writer renders text and JSON.
+
+• command_line parses arguments.
+
+• cloud_storage, built only with the feature cloud_storage, streams objects from the three clouds.
+
+DATA FLOW
+
+The record and policy are read, the verifier asks the artifact source for one outcome per link, and the report writer renders the result.
+
+ERROR MODEL
+
+A failure to read the model, record, or policy ends the run with exit code 3.
+
+A failure to read one linked artifact is recorded as missing evidence on that link, and the other links are still checked.
+
+SECURITY
+
+The record is untrusted input.
+
+Local locations are confined to the root after symbolic links are resolved.
+
+git is started without a shell, with cleared environment variables that could redirect it, and with no network protocol allowed.
+
+A record may name a cloud address, and the tool then reads it with the credentials of the user, so records from strangers should be read with explain first.
+
+Files that change while the tool runs are outside what it can detect.
+
+TECHNOLOGY CHOICES AND REASONS
+
+Hashing uses the sha2 and sha1-checked crates of the RustCrypto project, and no hash function is written here.
+
+The object_store crate gives one open interface to the three clouds.
+
+The installed git program reads git storage.
+
+ARCHITECTURE REFLECTION
+
+The one trait seam keeps the verdict rules testable without files.

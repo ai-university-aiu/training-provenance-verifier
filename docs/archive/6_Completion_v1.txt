@@ -1,0 +1,21 @@
+Repository: training-provenance-verifier - Version 1 - 2026-12-24
+
+COMPLETION
+
+Nothing is built yet.
+
+No code, no test, and no measurement exists for training_provenance_verifier at the time of this document.
+
+COMPATIBILITY MATRIX
+
+• Local files: not built.
+
+• Google Cloud Platform: not built.
+
+• Amazon Web Services: not built.
+
+• Microsoft Azure: not built.
+
+NEXT WORK
+
+Build version 0.1.0 as scoped in the Specification.

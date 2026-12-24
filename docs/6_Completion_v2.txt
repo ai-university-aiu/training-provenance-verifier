@@ -1,0 +1,65 @@
+Repository: training-provenance-verifier - Version 2 - 2026-12-24
+
+COMPLETION
+
+WHAT EXISTS TODAY
+
+Version 0.1.0 is built: the commands verify, explain, check_schema, and fingerprint, the plain and in-toto record forms, the policy, the directory, git commit, and container image checks, the hash chain, text and JSON reports, five JSON schemas, and 11 conformance cases.
+
+HOW IT WAS TESTED
+
+cargo test runs 30 tests and all pass.
+
+EMULATOR_TESTS=1 cargo test --all-features runs 34 tests and all pass.
+
+Everything ran on one Linux machine with git 2.56.1 and Rust 1.96.0.
+
+WHAT IS NOT BUILT OR NOT TESTED
+
+• Signature checking and signed envelopes.
+
+• Libraries for other languages, a web service, and reading feature ledger entries.
+
+• Any test against a real cloud.
+
+• macOS and Windows.
+
+• The tool was not run on a real production model or a large real dataset.
+
+• atlas-cli and the other tools named in the Definition were not run side by side with this one.
+
+KNOWN LIMITS
+
+• A pass shows that the named inputs exist and match, not that training used them.
+
+• A commit check covers the commit, its trees, and its files, not its history and not submodules.
+
+• A container manifest file alone checks only the manifest, and the layout folder form checks the blobs.
+
+• A folder holding linked folders is refused, so some model caches must be copied out first.
+
+• The git program must be installed, and versions before 2.45 ignore the switch against lazy fetching, although the protocol block still applies.
+
+• Files changed while the tool runs are not detected.
+
+• An edit to both record and artifacts is caught only if the chain head was saved elsewhere.
+
+• A record can name a cloud address that the tool then reads with the credentials of the user.
+
+COMPATIBILITY MATRIX
+
+• Local files and folders: built and tested on Linux.
+
+• Amazon Web Services s3 addresses: built, tested only against the emulator moto, real service untested.
+
+• Google Cloud gs addresses: built, reading and listing tested only against the emulator fake-gcs-server, real service untested.
+
+• Microsoft Azure abfss addresses: built, tested only against the Azurite blob endpoint, real service and data lake endpoint untested.
+
+The tool only reads from cloud stores and never writes to them.
+
+Git commit and container checks need local copies on every platform.
+
+NEXT WORK
+
+Run against real cloud accounts and on other operating systems.

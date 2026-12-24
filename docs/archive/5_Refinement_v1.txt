@@ -1,0 +1,17 @@
+Repository: training-provenance-verifier - Version 1 - 2026-12-24
+
+REFINEMENT
+
+The refinement plan is test first: each test is run and seen to fail before the code that makes it pass is written.
+
+Both the London School of test-driven development, which uses fakes to check how parts talk to each other, and the Chicago School, which checks results with real parts, are used.
+
+Gates: all tests pass in the default build and with all features, the Rust linter Clippy reports no warnings, and every line of Rust has an English Readable Code comment with a Purpose clause.
+
+TEST RESULTS
+
+No test has been run yet, because no code exists yet.
+
+REFINEMENT STATUS
+
+Not started.

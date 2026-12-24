@@ -1,0 +1,153 @@
+Repository: training-provenance-verifier - Version 1 - 2026-12-24
+
+PSEUDOCODE
+
+This document gives the algorithms in English Readable Code (ERC), and it carries no Purpose clauses and no programming-language code.
+
+THE VERIFY COMMAND
+
+Define a function called command_line_verify with parameter settings that performs the following operations:
+
+Call the function record_read with the record location and store the result in record.
+
+Call the function policy_read with the policy location and store the result in policy.
+
+Call the function verification_run with parameters record, policy, the model location, and the root, and store the result in report.
+
+Call the function report_writer_render with parameters report and the output format and print the result.
+
+Return the exit code of the overall verdict in report to the calling function.
+
+End the function definition.
+
+VERIFICATION
+
+Define a function called verification_run with parameters record, policy, model_location, and root that performs the following operations:
+
+Call the function artifact_check_digest with parameters model_location and the subject digest and store the result in subject_outcome.
+
+Create a list variable called link_outcomes with initial value empty list.
+
+For each link in the links of record, perform the following operations:
+
+If the digest or the location of link is absent, then add a missing_evidence outcome to link_outcomes.
+
+Otherwise, call the function location_resolve with parameters root and location, then call the function artifact_check_digest, and add the outcome to link_outcomes.
+
+End the loop.
+
+Create a list variable called missing_roles holding every required role of policy for which no link exists.
+
+Call the function hash_chain_check with parameter record and store the result in chain_status.
+
+If any outcome is mismatch, or missing_roles is not empty, or chain_status is broken, then set verdict to failed.
+
+Else if any outcome is missing_evidence, then set verdict to incomplete_evidence.
+
+Otherwise, set verdict to all_links_verified.
+
+Return the report to the calling function.
+
+End the function definition.
+
+CHECKING ONE ARTIFACT
+
+Define a function called artifact_check_digest with parameters place and expected that performs the following operations:
+
+If expected is a git_commit, then return the result of git_objects_verify to the calling function.
+
+If the role is container and place is a folder, then return the result of container_image_verify to the calling function.
+
+If expected is a directory_sha256, then call the function directory_digest_compute, and otherwise call the function file_digest_compute.
+
+If the computation failed, then return missing_evidence with the reason to the calling function.
+
+If the computed digest differs from expected, then return mismatch with the computed digest to the calling function.
+
+Return verified to the calling function.
+
+End the function definition.
+
+THE DIRECTORY DIGEST
+
+Define a function called directory_digest_compute with parameter folder that performs the following operations:
+
+Walk folder, following a file link only when it resolves inside the root, and refusing folder links and special files.
+
+If no file was found, then return a failure saying the folder is empty.
+
+Sort the relative paths by their bytes.
+
+For each path, append the file hash, two spaces, the path, and a line end to a listing.
+
+Return the SHA-256 of the listing to the calling function.
+
+End the function definition.
+
+THE GIT CHECK
+
+Define a function called git_objects_verify with parameters repository_folder and commit_identifier that performs the following operations:
+
+Find the git folder, and refuse a pointer file, borrowed object lists, shared folder pointers, and symbolic links inside it.
+
+Start git in batch object reading mode with replacement objects, lazy fetching, system settings, and user settings switched off.
+
+Set pending to a list holding commit_identifier.
+
+While pending is not empty, take one identifier, read its object, and recompute the identifier from the object kind, size, and content.
+
+If the object is absent, then return missing_evidence to the calling function.
+
+If the recomputed identifier differs, then return mismatch to the calling function.
+
+If the object is a commit, then add its tree to pending, and if it is a tree, then add its entries except submodule entries to pending.
+
+End the loop.
+
+Return verified to the calling function.
+
+End the function definition.
+
+THE CONTAINER CHECK
+
+Define a function called container_image_verify with parameters layout_folder and expected that performs the following operations:
+
+If the file oci-layout is absent, then return missing_evidence to the calling function.
+
+Set pending to a list holding expected.
+
+While pending is not empty, take one digest, re-hash the blob file of that name, and if it is absent, then return missing_evidence, and if it differs, then return mismatch to the calling function.
+
+If the blob is a manifest or an index, then add the digests it names to pending, never visiting one twice.
+
+End the loop.
+
+Return verified to the calling function.
+
+End the function definition.
+
+THE HASH CHAIN
+
+Define a function called hash_chain_check with parameters record and expected_head that performs the following operations:
+
+If no link carries a chain value and expected_head is absent, then return absent to the calling function.
+
+Set previous to the SHA-256 of the subject digest text.
+
+For each link, compute the value from previous, role, name, digest, and location, and if the link value is absent or differs, then return broken to the calling function, and otherwise set previous to the computed value.
+
+If expected_head is present and differs from previous, then return broken to the calling function.
+
+Return intact to the calling function.
+
+End the function definition.
+
+TESTS PLANNED FOR EACH PIECE
+
+London School tests replace the artifact source with a recording fake and check which questions the verifier asks.
+
+Chicago School tests use real files, real git repositories, and real folders.
+
+Property tests change random bytes and expect a mismatch.
+
+Conformance cases fix the exact output and exit code of whole commands.
